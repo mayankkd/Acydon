@@ -1,150 +1,60 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
+import React, { useRef, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Dashboard from './components/Dashboard';
+import FeatureSection from './components/FeatureSection';
+import Workflow from './components/Workflow';
+import CTA from './components/CTA';
 import Footer from './components/Footer';
 
-const Home = lazy(() => import('./pages/Home'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const PatientDashboard = lazy(() => import('./pages/PatientDashboard'));
-const DoctorDashboard = lazy(() => import('./pages/DoctorDashboard'));
-const AiSymptomChecker = lazy(() => import('./pages/AiSymptomChecker'));
-const VideoRoom = lazy(() => import('./pages/VideoRoom'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const AiMedicalAssistant = lazy(() => import('./pages/AiMedicalAssistant'));
-const EmergencySos = lazy(() => import('./pages/EmergencySos'));
+export default function App() {
+  const dashboardRef = useRef(null);
+  const [theme, setTheme] = useState('light'); // 'light' (normal) | 'dark'
 
-// Protected Route Component for Role-Based Authorization
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { user, loading } = useAuth();
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="spinner"></div>
-        <p>Loading session data...</p>
-      </div>
-    );
-  }
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  const handleOpenDemo = () => {
+    if (dashboardRef.current) {
+      dashboardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      const el = document.getElementById('demo') || document.getElementById('product');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/" replace />;
-  }
-
-  return children;
-};
-
-function AppContent() {
   return (
-    <Router>
-      <div className="app-layout">
-        <Navbar />
-        <main className="main-content">
-          <Suspense
-            fallback={
-              <div className="loading-container" style={{ minHeight: '300px' }}>
-                <div className="spinner"></div>
-                <p>Loading medical resources...</p>
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              
-              {/* Patient Protected Dashboard */}
-              <Route
-                path="/patient-dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['patient']}>
-                    <PatientDashboard />
-                  </ProtectedRoute>
-                }
-              />
+    <div className="app-container" data-theme={theme}>
+      {/* Navigation */}
+      <Navbar onOpenDemo={handleOpenDemo} theme={theme} onToggleTheme={toggleTheme} />
 
-              {/* Patient Protected AI Symptom Checker */}
-              <Route
-                path="/ai-symptoms"
-                element={
-                  <ProtectedRoute allowedRoles={['patient']}>
-                    <AiSymptomChecker />
-                  </ProtectedRoute>
-                }
-              />
+      {/* Main Landing Flow */}
+      <main id="main-content">
+        {/* Hero */}
+        <Hero onOpenDemo={handleOpenDemo} />
 
-              {/* Doctor Protected Dashboard */}
-              <Route
-                path="/doctor-dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['doctor']}>
-                    <DoctorDashboard />
-                  </ProtectedRoute>
-                }
-              />
+        {/* Live Product Dashboard Preview (Interactive Component) */}
+        <Dashboard dashboardRef={dashboardRef} />
 
-              {/* Protected Video Consultation Room */}
-              <Route
-                path="/video/:roomId"
-                element={
-                  <ProtectedRoute allowedRoles={['patient', 'doctor']}>
-                    <VideoRoom />
-                  </ProtectedRoute>
-                }
-              />
+        {/* Section 1: Why Pulse */}
+        <FeatureSection />
 
-              {/* Admin Protected Dashboard */}
-              <Route
-                path="/admin-dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['admin']}>
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              {/* Protected AI Medical Assistant */}
-              <Route
-                path="/ai-assistant"
-                element={
-                  <ProtectedRoute allowedRoles={['patient']}>
-                    <AiMedicalAssistant />
-                  </ProtectedRoute>
-                }
-              />
-              {/* Protected Emergency SOS */}
-              <Route
-                path="/sos"
-                element={
-                  <ProtectedRoute allowedRoles={['patient']}>
-                    <EmergencySos />
-                  </ProtectedRoute>
-                }
-              />
-              {/* Catch all */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
-    </Router>
+        {/* Section 2: How It Works */}
+        <Workflow />
+
+        {/* Section 3: Final CTA */}
+        <CTA onOpenDemo={handleOpenDemo} />
+      </main>
+
+      {/* Footer */}
+      <Footer />
+    </div>
   );
 }
-
-function App() {
-  return (
-    <AuthProvider>
-      <ToastProvider>
-        <AppContent />
-      </ToastProvider>
-    </AuthProvider>
-  );
-}
-
-export default App;
