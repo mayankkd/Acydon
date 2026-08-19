@@ -1,38 +1,36 @@
 # DECISIONS.md — Engineering & Design Rationale
 
-### Track: Part 2 — The Premium Home Page (Pulse Workspace)
+**Track**: Part 2 — The Premium Home Page (Product: Pulse Workspace)  
 **Candidate**: Mayank Dubey  
-**GitHub Repository**: [https://github.com/mayankkd/Acydon](https://github.com/mayankkd/Acydon)  
+**Repository**: [https://github.com/mayankkd/Acydon](https://github.com/mayankkd/Acydon)  
 
 ---
 
-### 1. Why this UI / Product strategy over the obvious alternative rejected?
+### 1. Why this ingestion strategy over the obvious alternative you rejected?
 
-**Rejected Approach**: The stereotypical AI-generated SaaS landing page with saturated purple/blue mesh gradients, excessive glassmorphism, floating 3D spheres, distracting scroll parallax, and fabricated social proof (fake user counters, fake company logos, fabricated 5-star testimonials).
-
-**Chosen Approach**: A restrained, editorial, and developer-centric landing page inspired by the engineering taste of Linear, Raycast, and Vercel. 
-- **Honest Product UI**: Built a real, interactive HTML/CSS/React dashboard preview with live switchable views (`Overview`, `Activity`, and `Deployments`), real commit velocity charts, and realistic data labeled explicitly as *"Sample Workspace Data"*.
-- **Visual Discipline & Restraint**: Employed a flat 1px neutral border system (`#e4e4e7` / `#27272a`), tight typography hierarchy (`Inter` + `JetBrains Mono`), generous whitespace, and sharp 2px–3px radiuses rather than bubbly cards.
-- **True Theme Engineering**: Implemented comprehensive dark and light modes with seamless contrast rather than a half-baked dark overlay.
-
----
-
-### 2. One trade-off made under the time limit, and what I’d do with a real week
-
-**Trade-off Made**: The activity feed, deployments, and commit velocity charts use structured static demo state in `demoData.js` with client-side interactive tab filtering, rather than dynamic live webhooks or real GitHub API / OAuth token integration.
-
-**With a Real Week**:
-1. **Live GitHub/GitLab OAuth Integration**: Allow users to connect a real repository via GitHub Apps or Personal Access Tokens to render their real-time pull requests, commit graph, and GitHub Actions status.
-2. **Keyboard-Driven Command Menu (⌘K)**: Implement a fully functional Raycast-style command palette to fuzzy-search across commits, switch active repos, and trigger mock deployments.
-3. **Live WebSocket Stream**: Provide a live mock streaming mode simulating continuous CI/CD pipeline progress and deployment logs.
+- **Workspace Data Ingestion Strategy**: Pulse aggregates GitHub commits, deployments, issues, and project health into a single unified event pipeline. 
+  - *The Obvious Alternative Rejected*: Heavy real-time polling across dozens of individual REST endpoints per repo, which quickly hits GitHub rate limits, causes client-side thrashing, and creates fragmented, disjointed tabs.
+  - *The Strategy Chosen*: A unified normalized stream model where events across repositories (`pulse-core`, `api-gateway`, `web-client`) are ingested into a singular normalized timeline. On the landing page, this is demonstrated through realistic, structured client-side demo state with instant tab views (`Overview`, `Activity`, `Deployments`).
+- **UI & Presentation Strategy**:
+  - *The Obvious Alternative Rejected*: The generic AI-generated template aesthetic (glowing purple/blue blobs, excessive glassmorphism, floating 3D objects, generic "AI-powered revolution" claims, and fake social proof/testimonials).
+  - *The Strategy Chosen*: An editorial, quiet, and disciplined developer tool interface (inspired by Linear and Vercel) featuring flat 1px hairline borders (`#e4e4e7` / `#27272a`), tight tracking (`-0.04em`), generous whitespace, and clearly labeled *"Sample Workspace Data"*.
 
 ---
 
-### 3. Where AI tools were used, and what was personally verified or changed afterward
+### 2. One trade-off you made under the time limit, and what you’d do with a real week.
 
-**AI Usage**: AI was leveraged for rapid structural scaffolding (generating initial component hierarchy, semantic HTML layout skeletons, and drafting mock data structures).
+- **Trade-off Under the Time Limit**: Used structured mock workspace data in `demoData.js` with client-side state filtering instead of live GitHub OAuth / Webhook backend integration.
+- **With a Real Week**:
+  1. **Live GitHub/GitLab App OAuth Integration**: Allow users to authenticate with GitHub and instantly load their active repositories, pull requests, and CI/CD workflow runs.
+  2. **Keyboard Command Palette (`⌘K`)**: Implement a native Raycast-style search palette for rapid commit/deployment inspection and shortcut navigation.
+  3. **Live WebSocket Stream**: Provide a real-time event pipeline simulating live build logs, test status, and automated deployment promotions.
 
-**Personal Verification & Manual Interventions**:
-1. **Aesthetic De-noising & De-AI-ification**: AI initially generated decorative backdrop blurs and floating shadow elevations. I manually stripped these out, simplified corner radiuses to flat 2px/3px boundaries, eliminated bouncy keyframe animations in favor of instant transitions, and tuned the typography scale and tracking (`letter-spacing: -0.04em`).
-2. **Responsive Layout Auditing**: Manually tested across 1440px desktop, 768px tablet, and 390px mobile viewport widths, fixing horizontal overflow on table columns, re-architecting the mobile navigation into an opaque slide-down drawer, and adjusting chart padding for small screens.
-3. **Semantic & Accessibility Verification**: Ensured semantic HTML elements (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), valid ARIA roles for tab switching (`role="tab"`, `aria-selected`), and accessible focus visible outlines throughout.
+---
+
+### 3. Where did you use AI tools, and what did you personally verify or change afterward?
+
+- **Where AI was used**: AI was used for rapid initial scaffolding (component hierarchy breakdown, layout skeleton generation, and drafting realistic mock commit/deploy records).
+- **What was personally verified and changed**:
+  1. **De-AI-ification & Aesthetic Quieting**: AI initially introduced decorative box-shadows, backdrop blurs, and hover lift jumps. I stripped all of these out to establish a 30% quieter design with flat 1px borders, sharp 2px–3px radiuses, and zero gradients.
+  2. **Responsive Layout Auditing**: Tested viewports at 1440px desktop, 768px tablet, and 390px mobile, resolving table overflow, implementing a clean mobile navigation drawer, and tuning whitespace.
+  3. **Semantic HTML & Accessibility**: Verified semantic layout tags (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), valid tablist ARIA attributes (`role="tab"`, `aria-selected`), and accessible focus states across both Light and Dark themes.
